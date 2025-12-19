@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>2 Уровень - EcoCat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+
+<div class="story">
+    <div class="story-progress">2/5</div>
+    <div class="story-character">
+        <img src="IMG/Cat2lvl.png" alt="Character">
+    </div>
+    <div class="dialog">
+        <div class="dialog-text" id="dialogText"></div>
+    </div>
+    <script id="storyText" type="text/plain">
+Зимнее утро. Ты проснулся раньше всех — сегодня по телевизору показывают твой любимый мультфильм!
+На улице ещё темно, в квартире прохладно. Ты спускаешься в гостиную в пижаме, и тебя слегка знобит. 
+Родители ещё спят, и ты можешь всё устроить сам.
+    </script>
+    <script id="taskText" type="text/plain">
+Тебе холодно, и хочется согреться, пока смотришь мультфильм.
+Что ты сделаешь?
+    </script>
+    <div class="dialog-controls-right">
+        <button class="dialog-next hidden" id="nextBtn">
+            <img src="IMG/IconsCatTick.png" alt="" class="btn-icon">
+                Далее…
+        </button>
+        <div class="choices hidden" id="choices">
+            <button class="choice" data-correct="true">
+                <img src="IMG/IconsCatChat.png" alt="" class="choice-icon">
+                <span>
+                   Надену тёплый свитер и шерстяные носки, которые мама оставила в коридоре.
+                </span>
+            </button>
+            <button class="choice" data-correct="false">
+                <img src="IMG/IconsCatChat.png" alt="" class="choice-icon">
+                <span>
+                    Включу обогреватель на полную мощность и буду сидеть рядом с ним.
+                </span>
+            </button>
+            <button class="choice" data-correct="false">
+                <img src="IMG/IconsCatChat.png" alt="" class="choice-icon">
+                <span>
+                    Увеличу температуру на термостате батареи в гостиной до максимума.
+                </span>
+            </button>
+        </div>
+
+    <div id="resultModal" class="modal hidden" aria-hidden="true">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-window" role="dialog" aria-modal="true">
+            <div class="modal-image" id="modalImage">
+                <img src="" alt="">
+            </div>
+            <div class="modal-body">
+                <p id="modalText"> </p>
+                <div class="modal-actions">
+                    <button id="modalBtn" class="modal-btn" aria-label="modal-action"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+<script src="JavaScript/script.js"></script>
+
+<script>
+let level1Mistakes = parseInt(localStorage.getItem('level1Mistakes') || '0', 10);
+level1Mistakes = 0;
+localStorage.setItem('level1Mistakes', String(level1Mistakes));
+
+const resultModal = document.getElementById('resultModal');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalImage = document.getElementById('modalImage');
+const modalText = document.getElementById('modalText');
+const modalBtn = document.getElementById('modalBtn');
+const modalWindow = resultModal.querySelector('.modal-window');
+
+function openModal({correct, title, text, imgSrc, imageOnRight}) {
+    modalText.textContent = text;
+    modalImage.querySelector('img').src = imgSrc;
+    if (imageOnRight) {
+        modalWindow.classList.add('right');
+    } else {
+        modalWindow.classList.remove('right');
+    }
+    resultModal.classList.remove('hidden');
+    resultModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modalBtn.focus();
+}
+
+function closeModal(retry = false) {
+    resultModal.classList.add('hidden');
+    resultModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (retry) {
+        choices.classList.remove('hidden');
+        const firstChoice = choices.querySelector('button.choice');
+        firstChoice?.focus();
+    }
+}
+
+const choiceButtons = Array.from(document.querySelectorAll('#choices .choice'));
+choiceButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const isCorrect = btn.dataset.correct === 'true';
+        choices.classList.add('hidden');
+
+        if (isCorrect) {
+            openModal({
+                correct: true,
+                text: 'Ты закутался в пушистый плед, и стало очень уютно! Через пару минут тебе стало совсем тепло — твоё тело само согрело воздух под пледом. Мультфильм смотрелся замечательно, а электричество даже не понадобилось! Мама проснулась и улыбнулась: «Умничка, сам согрелся!',
+                imgSrc: 'IMG/CatTrue.png',
+                imageOnRight: true
+            });
+            modalBtn.classList.remove('modal-btn--fail','modal-btn--success');
+            modalBtn.classList.add('modal-btn--success','modal-btn');
+            modalBtn.textContent = 'Перейти дальше';
+            modalBtn.onclick = () => {
+                window.location.href = 'menu2lvl.html';
+            };
+        } else {
+
+            level1Mistakes++;
+            localStorage.setItem('level1Mistakes', String(level1Mistakes));
+            openModal({
+                correct: false,
+                text: 'О-о-о, стоп-стоп-стоп! Он греет ВСЮ комнату, а тебе нужно согреть только себя, одного человека!\n\nОбогреватель съедает электричество быстрее, чем я — миску сметаны. А ведь есть гораздо проще способы: плед, свитер, тёплые носки. Твоё тело само вырабатывает тепло — нужно просто помочь ему это тепло сохранить!\n\nЗапомни: сначала одеваемся, потом — если уж совсем холодно — техника. Давай попробуем теплее подойти к этой задачке?',
+                imgSrc: 'IMG/CatFalse.png',
+                imageOnRight: false
+            });
+            modalBtn.classList.remove('modal-btn--fail','modal-btn--success');
+            modalBtn.classList.add('modal-btn--fail','modal-btn');
+            modalBtn.textContent = 'Попробовать снова';
+            modalBtn.onclick = () => closeModal(true);
+        }
+    });
+});
+
+modalOverlay.addEventListener('click', () => closeModal(true));
+
+document.addEventListener('keydown', (e) => {
+    if (resultModal.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+        if (modalBtn.textContent && modalBtn.textContent.toLowerCase().includes('Попробовать снова')) {
+            closeModal(true);
+        }
+    }
+});
+</script>
+</body>
+</html>

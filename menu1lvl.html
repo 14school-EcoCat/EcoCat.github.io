@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Оценки уровня</title>
+  <link rel="stylesheet" href="CSS/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="level-complete">
+  <div class="level-complete__image">
+    <img src="IMG/CatStars.png" alt="Cat">
+  </div>
+  <div class="level-complete__content">
+    <div class="level-complete__title">
+      Уровень 1
+    </div>
+    <img
+      id="levelStars"
+      class="level-complete__stars"
+      src="IMG/OneStar.png"
+      alt="Stars"
+    >
+    <button class="level-complete__button">
+      Следующий уровень
+    </button>
+  </div>
+</div>
+
+  <script src="JavaScript/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var starsImg = document.getElementById('levelStars');
+      var mistakes = parseInt(localStorage.getItem('level1Mistakes') || '0', 10);
+      var src = 'IMG/OneStar.png';
+      if (mistakes === 0) src = 'IMG/ThreeStar.png';
+      else if (mistakes === 1) src = 'IMG/TwoStar.png';
+      else src = 'IMG/OneStar.png';
+      if (starsImg) starsImg.src = src;
+
+      var btn = document.querySelector('.level-complete__button');
+      if (btn) {
+        btn.addEventListener('click', function() {
+          window.location.href = 'lvl2.html';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

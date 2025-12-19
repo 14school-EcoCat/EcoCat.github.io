@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Главное меню - EcoCat</title>
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body> 
+
+    <main class="main">
+        <div class="image-wrapper">
+            <img src="IMG/CatMainMenu.png" alt="EcoCat" />
+        </div>
+
+        <div class="content">
+            <h1 class="title">EcoCat</h1>
+
+            <button class="btn play" id="playBtn">Играть</button>
+            <button class="btn secondary" id="aboutBtn">О нас</button>
+        </div>
+    </main>
+
+    <script src="JavaScript/script.js"></script>
+
+    <script>
+        document.getElementById('playBtn')?.addEventListener('click', function () {
+            window.location.href = 'prologue.html';
+        });
+
+        document.getElementById('aboutBtn')?.addEventListener('click', function () {
+            window.location.href = 'aboutus.html';
+        });
+    </script>
+</body>
+</html>

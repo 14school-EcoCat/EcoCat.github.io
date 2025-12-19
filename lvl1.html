@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>1 Уровень - EcoCat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+
+<div class="story">
+    <div class="story-progress">1/5</div>
+    <div class="story-character">
+        <img src="IMG/Cat1lvl.png" alt="Character">
+    </div>
+    <div class="dialog">
+        <div class="dialog-text" id="dialogText"></div>
+    </div>
+    <script id="storyText" type="text/plain">
+Вечер. Ты играешь в своей комнате с конструктором.
+Солнце уже село, и в комнате становится темновато.
+Мама готовит ужин на кухне, а папа смотрит телевизор в гостиной.
+Ты слышишь, как они разговаривают о счетах за электричество — почему-то они стали очень большими в этом месяце.
+    </script>
+    <script id="taskText" type="text/plain">
+В твоей комнате стемнело, и тебе нужен свет,
+чтобы продолжить строить башню из деталей.
+Что ты сделаешь?
+    </script>
+    <div class="dialog-controls-right">
+        <button class="dialog-next hidden" id="nextBtn">
+            <img src="IMG/IconsCatTick.png" alt="" class="btn-icon">
+                Далее…
+        </button>
+        <div class="choices hidden" id="choices">
+            <button class="choice" data-correct="true">
+                <img src="IMG/IconsCatChat.png" alt="" class="choice-icon">
+                <span>
+                    Пойду играть в гостиную к папе, где уже горит свет.<br>
+                    Зачем включать ещё один?
+                </span>
+            </button>
+            <button class="choice" data-correct="false">
+                <img src="IMG/IconsCatChat.png" alt="" class="choice-icon">
+                <span>
+                    Включу все лампы в комнате — большую люстру на потолке и настольную лампу.<br>
+                    Чем больше света, тем лучше!
+                </span>
+            </button>
+            <button class="choice" data-correct="true">
+                <img src="IMG/IconsCatChat.png" alt="" class="choice-icon">
+                <span>
+                    Включу только настольную лампу над столом, где я играю.<br>
+                    Этого света хватит для моего конструктора.
+                </span>
+            </button>
+        </div>
+
+    <div id="resultModal" class="modal hidden" aria-hidden="true">
+        <div class="modal-overlay" id="modalOverlay"></div>
+        <div class="modal-window" role="dialog" aria-modal="true">
+            <div class="modal-image" id="modalImage">
+                <img src="" alt="">
+            </div>
+            <div class="modal-body">
+                <p id="modalText"> </p>
+                <div class="modal-actions">
+                    <button id="modalBtn" class="modal-btn" aria-label="modal-action"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+<script src="JavaScript/script.js"></script>
+
+<script>
+let level1Mistakes = parseInt(localStorage.getItem('level1Mistakes') || '0', 10);
+level1Mistakes = 0;
+localStorage.setItem('level1Mistakes', String(level1Mistakes));
+
+const resultModal = document.getElementById('resultModal');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalImage = document.getElementById('modalImage');
+const modalText = document.getElementById('modalText');
+const modalBtn = document.getElementById('modalBtn');
+const modalWindow = resultModal.querySelector('.modal-window');
+
+function openModal({correct, title, text, imgSrc, imageOnRight}) {
+    modalText.textContent = text;
+    modalImage.querySelector('img').src = imgSrc;
+    if (imageOnRight) {
+        modalWindow.classList.add('right');
+    } else {
+        modalWindow.classList.remove('right');
+    }
+    resultModal.classList.remove('hidden');
+    resultModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modalBtn.focus();
+}
+
+function closeModal(retry = false) {
+    resultModal.classList.add('hidden');
+    resultModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (retry) {
+        choices.classList.remove('hidden');
+        const firstChoice = choices.querySelector('button.choice');
+        firstChoice?.focus();
+    }
+}
+
+const choiceButtons = Array.from(document.querySelectorAll('#choices .choice'));
+choiceButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        const isCorrect = btn.dataset.correct === 'true';
+        choices.classList.add('hidden');
+
+        if (isCorrect) {
+            openModal({
+                correct: true,
+                text: 'Ты включил настольную лампу, и света оказалось достаточно! Детали конструктора хорошо видны, а электричества потрачено меньше. Мама заглянула к тебе и похвалила: «Какой ты умный! Включил только нужный свет». За месяц такие маленькие решения экономят много энергии!',
+                imgSrc: 'IMG/CatTrue.png',
+                imageOnRight: true
+            });
+            modalBtn.classList.remove('modal-btn--fail','modal-btn--success');
+            modalBtn.classList.add('modal-btn--success','modal-btn');
+            modalBtn.textContent = 'Перейти дальше';
+            modalBtn.onclick = () => {
+                window.location.href = 'menu1lvl.html';
+            };
+        } else {
+
+            level1Mistakes++;
+            localStorage.setItem('level1Mistakes', String(level1Mistakes));
+            openModal({
+                correct: false,
+                text: 'Эй-эй, стоп! Люстра на потолке светит на всю комнату — даже на те углы, где ты сейчас не находишься. А ты всего лишь сидишь за столом с конструктором! Это как если бы ты включил душ во всех трёх ванных комнатах, чтобы помыть руки в одной. Смешно, правда? Лампочки — маленькие, но если всегда включать больше, чем нужно, счёт за свет растёт незаметно. Давай попробуем ещё раз!',
+                imgSrc: 'IMG/CatFalse.png',
+                imageOnRight: false
+            });
+            modalBtn.classList.remove('modal-btn--fail','modal-btn--success');
+            modalBtn.classList.add('modal-btn--fail','modal-btn');
+            modalBtn.textContent = 'Попробовать снова';
+            modalBtn.onclick = () => closeModal(true);
+        }
+    });
+});
+
+modalOverlay.addEventListener('click', () => closeModal(true));
+
+document.addEventListener('keydown', (e) => {
+    if (resultModal.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+        if (modalBtn.textContent && modalBtn.textContent.toLowerCase().includes('Попробовать снова')) {
+            closeModal(true);
+        }
+    }
+});
+</script>
+</body>
+</html>
